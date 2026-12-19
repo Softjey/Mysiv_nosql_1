@@ -13,8 +13,8 @@ python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 
 # 2. датасет -> ./dataset.csv (поруч зі скриптами, у git не потрапляє)
-#    Kaggle: "Spotify Tracks Dataset" (maharshipandya), файл dataset.csv, або дзеркало на HuggingFace:
-curl -L -o dataset.csv https://huggingface.co/datasets/maharshipandya/spotify-tracks-dataset/resolve/main/dataset.csv
+#    Kaggle: "Spotify Tracks Dataset" (maharshipandya), файл dataset.csv
+kaggle datasets download -d maharshipandya/-spotify-tracks-dataset --unzip
 
 # 3. рядок підключення у .env (файл у .gitignore)
 echo 'MONGO_URI=mongodb+srv://USER:PASSWORD@CLUSTER.mongodb.net/' > .env
