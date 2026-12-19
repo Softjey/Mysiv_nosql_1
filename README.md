@@ -28,9 +28,19 @@ mongosh "$MONGO_URI" --file queries/part2_queries.js            # запити �
 mongosh "$MONGO_URI" --file queries/part3_indexes.js            # індекси та explain() (частина 3)
 ```
 
-Для локального Docker без встановленого `mongosh` кожен `.js` можна запускати так:
-`docker exec -i mongo_spotify mongosh --quiet --file /dev/stdin < queries/part2_queries.js`.
-Усі результати нижче отримані саме так, на локальному MongoDB 7.
+Усі результати нижче отримані на кластері MongoDB Atlas (M0, MongoDB 8.0).
+
+---
+
+## Скриншоти Atlas
+
+Колекція `spotify.tracks` після трансформації (113 999 документів):
+
+![tracks](screenshots/atlas_collection.jpg)
+
+Індекси колекції після частини 3:
+
+![indexes](screenshots/atlas_indexes.jpg)
 
 ---
 
@@ -149,9 +159,9 @@ ML-модель. Блок легко розширювати новими хар�
 
 | Стан | План | nReturned | keys examined | docs examined | ms |
 |---|---|---|---|---|---|
-| Без індексу | `SORT > COLLSCAN` | 354 | 0 | **113 999** | 35 |
-| Індекс `{track_genre: 1, popularity: -1, audio_features.danceability: 1}` | `FETCH > IXSCAN` | 354 | 412 | **354** | 0 |
-| Для порівняння: `{track_genre: 1, audio_features.danceability: 1}` | `SORT > FETCH > IXSCAN` | 354 | 354 | 354 | 0 |
+| Без індексу | `SORT > COLLSCAN` | 354 | 0 | **113 999** | 92 |
+| Індекс `{track_genre: 1, popularity: -1, audio_features.danceability: 1}` | `FETCH > IXSCAN` | 354 | 412 | **354** | 2 |
+| Для порівняння: `{track_genre: 1, audio_features.danceability: 1}` | `SORT > FETCH > IXSCAN` | 354 | 354 | 354 | 2 |
 
 **Що змінилося.** До індексу MongoDB читав усі 113 999 документів (`COLLSCAN`), відбирав 354 потрібних і сортував їх у пам'яті (`SORT`).
 Після створення індексу `COLLSCAN` замінений на `IXSCAN`: переглянуто 412 ключів і прочитано лише 354 документи, що відповідають запиту;
@@ -172,8 +182,8 @@ ML-модель. Блок легко розширювати новими хар�
 
 | Стан | План | nReturned | keys | docs | ms |
 |---|---|---|---|---|---|
-| Без індексу | `COLLSCAN` | 16 141 | 0 | **113 999** | 35 |
-| З індексом | `FETCH > IXSCAN(explicit_instrumentalness_speechiness)` | 16 141 | 16 602 | **16 141** | 11 |
+| Без індексу | `COLLSCAN` | 16 141 | 0 | **113 999** | 139 |
+| З індексом | `FETCH > IXSCAN(explicit_instrumentalness_speechiness)` | 16 141 | 16 602 | **16 141** | 39 |
 
 Читається лише 14 % документів замість 100 %, і лише тому, що перше поле індексу має рівність, а діапазон по `instrumentalness` різко звужує вибірку.
 Переглянуто 16 602 ключі за 16 141 результат: ~460 зайвих ключів, бо діапазон `speechiness` застосовується вже всередині діапазону `instrumentalness`.
